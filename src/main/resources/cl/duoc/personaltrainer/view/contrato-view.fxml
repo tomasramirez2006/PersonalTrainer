@@ -33,7 +33,7 @@
         <Label text="Plan Entrenamiento:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
         <ComboBox fx:id="cmbPlan" maxWidth="Infinity" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
-        <Label text="Sesiones Semanales:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <Label text="Sesiones por semana (1-7):" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
         <Spinner fx:id="spnSesiones" maxWidth="Infinity" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
 
         <Label text="Duracion (Meses):" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
