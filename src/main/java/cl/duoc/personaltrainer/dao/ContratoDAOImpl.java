@@ -49,7 +49,7 @@ public class ContratoDAOImpl implements ContratoDAO {
                 contrato.setEstado(rs.getString("estado"));
                 lista.add(contrato);
             }
-        } catch (SQLException | ReglaNegocioException e) {
+        } catch (SQLException | ReglaNegocioException | ArithmeticException e) {
             throw new PersistenciaException("Error al consultar los contratos en la base de datos.", e);
         }
         return lista;
@@ -72,7 +72,7 @@ public class ContratoDAOImpl implements ContratoDAO {
                         rs.getInt("valor_base_mensual")
                 ));
             }
-        } catch (SQLException e) {
+        } catch (SQLException | ReglaNegocioException e) {
             throw new PersistenciaException("Error al cargar planes de entrenamiento.", e);
         }
         return planes;
@@ -112,19 +112,28 @@ public class ContratoDAOImpl implements ContratoDAO {
                 }
             }
 
-            int filasContrato;
-            try (PreparedStatement psContrato = conn.prepareStatement(sqlContrato)) {
+            int idGenerado;
+            try (PreparedStatement psContrato = conn.prepareStatement(sqlContrato, Statement.RETURN_GENERATED_KEYS)) {
                 psContrato.setString(1, contrato.getCliente().getRut());
                 psContrato.setInt(2, contrato.getPlan().getIdPlan());
                 psContrato.setInt(3, contrato.getSesionesSemanales());
                 psContrato.setInt(4, contrato.getMesesDuracion());
                 psContrato.setInt(5, contrato.getMontoTotal());
                 psContrato.setString(6, contrato.getEstado());
-                filasContrato = psContrato.executeUpdate();
+                if (psContrato.executeUpdate() != 1) {
+                    throw new PersistenciaException("No se insertó exactamente un contrato.");
+                }
+                try (ResultSet claves = psContrato.getGeneratedKeys()) {
+                    if (!claves.next()) {
+                        throw new PersistenciaException("MySQL no devolvió el ID del contrato.");
+                    }
+                    idGenerado = claves.getInt(1);
+                }
             }
 
             conn.commit();
-            return filasContrato > 0;
+            contrato.setIdContrato(idGenerado);
+            return true;
         } catch (SQLException | PersistenciaException e) {
             if (conn != null) {
                 try { conn.rollback(); } catch (SQLException errorRollback) {
