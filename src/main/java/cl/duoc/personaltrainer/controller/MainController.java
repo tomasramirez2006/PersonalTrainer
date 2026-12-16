@@ -41,19 +41,30 @@ public class MainController {
     @FXML private Button btnActualizar;
 
     private final ContratoRepository repository = new ContratoRepository();
-    private final ObservableList<Contrato> listaObservable = FXCollections.observableArrayList();
+
+    private final ObservableList<Contrato> listaObservable =
+            FXCollections.observableArrayList();
+
     private FilteredList<Contrato> listaFiltrada;
 
     @FXML
     public void initialize() {
         configurarColumnas();
         configurarFiltradoDinamico();
-        btnEditar.disableProperty().bind(tblContratos.getSelectionModel().selectedItemProperty().isNull());
-        btnEliminar.disableProperty().bind(tblContratos.getSelectionModel().selectedItemProperty().isNull());
+
+        btnEditar.disableProperty().bind(
+                tblContratos.getSelectionModel()
+                        .selectedItemProperty().isNull());
+
+        btnEliminar.disableProperty().bind(
+                tblContratos.getSelectionModel()
+                        .selectedItemProperty().isNull());
+
         cargarDatosDesdeBD();
     }
 
     private void configurarColumnas() {
+
         colId.setCellValueFactory(new PropertyValueFactory<>("idContrato"));
         colRut.setCellValueFactory(new PropertyValueFactory<>("rutCliente"));
         colCliente.setCellValueFactory(new PropertyValueFactory<>("nombreCliente"));
@@ -66,34 +77,56 @@ public class MainController {
     }
 
     private void configurarFiltradoDinamico() {
+
         listaFiltrada = new FilteredList<>(listaObservable, p -> true);
+
         txtBuscar.textProperty().addListener((obs, valorAnterior, valorNuevo) -> {
-            String filtro = (valorNuevo == null) ? "" : valorNuevo.trim().toLowerCase();
+
+            String filtro = (valorNuevo == null)
+                    ? "" : valorNuevo.trim().toLowerCase();
+
             listaFiltrada.setPredicate(contrato -> {
+
                 if (filtro.isEmpty()) return true;
+
                 return contrato.getRutCliente().toLowerCase().contains(filtro)
                         || contrato.getNombreCliente().toLowerCase().contains(filtro)
                         || contrato.getNombrePlan().toLowerCase().contains(filtro)
-                        || contrato.getTipoCliente().toLowerCase().contains(filtro);
+                        || contrato.getTipoCliente().toLowerCase().contains(filtro)
+                        || contrato.getEstado().toLowerCase().contains(filtro);
             });
+
             actualizarResumen();
         });
+
         SortedList<Contrato> listaOrdenada = new SortedList<>(listaFiltrada);
-        listaOrdenada.comparatorProperty().bind(tblContratos.comparatorProperty());
+
+        listaOrdenada.comparatorProperty().bind(
+                tblContratos.comparatorProperty());
+
         tblContratos.setItems(listaOrdenada);
     }
 
     public void cargarDatosDesdeBD() {
+
         try {
             listaObservable.setAll(repository.obtenerTodosLosContratos());
             actualizarResumen();
+
         } catch (PersistenciaException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", e.getMessage());
+
+            mostrarAlerta(
+                    Alert.AlertType.ERROR,
+                    "Error de Base de Datos",
+                    e.getMessage()
+            );
         }
     }
 
     private void actualizarResumen() {
+
         ReporteContratos reporte = new ReporteContratos(listaFiltrada);
+
         lblResumen.setText(String.format(
                 "Contratos visibles: %d | Contratos adulto mayor: %d | Ingresos proyectados: $%,d",
                 listaFiltrada.size(),
@@ -109,39 +142,85 @@ public class MainController {
 
     @FXML
     private void handleEditarContrato() {
-        Contrato seleccionado = tblContratos.getSelectionModel().getSelectedItem();
+
+        Contrato seleccionado =
+                tblContratos.getSelectionModel().getSelectedItem();
+
         if (seleccionado == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Seleccion requerida", "Seleccione un contrato de la tabla para editar.");
+
+            mostrarAlerta(
+                    Alert.AlertType.WARNING,
+                    "Seleccion requerida",
+                    "Seleccione un contrato de la tabla para editar."
+            );
+
             return;
         }
+
         abrirFormularioContrato(seleccionado);
     }
 
     @FXML
     private void handleEliminarContrato() {
-        Contrato seleccionado = tblContratos.getSelectionModel().getSelectedItem();
+
+        Contrato seleccionado =
+                tblContratos.getSelectionModel().getSelectedItem();
+
         if (seleccionado == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Seleccion requerida", "Seleccione un contrato de la tabla para eliminar.");
+
+            mostrarAlerta(
+                    Alert.AlertType.WARNING,
+                    "Seleccion requerida",
+                    "Seleccione un contrato de la tabla para eliminar."
+            );
+
             return;
         }
 
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+
         confirm.setTitle("Confirmar Eliminacion");
         confirm.setHeaderText("Eliminar contrato #" + seleccionado.getIdContrato());
-        confirm.setContentText("¿Esta seguro de eliminar el contrato de " + seleccionado.getNombreCliente() + "?");
+
+        confirm.setContentText(
+                "¿Esta seguro de eliminar el contrato de "
+                        + seleccionado.getNombreCliente() + "?"
+        );
 
         Optional<ButtonType> result = confirm.showAndWait();
+
         if (result.isPresent() && result.get() == ButtonType.OK) {
+
             try {
+
                 if (repository.eliminarContrato(seleccionado.getIdContrato())) {
+
                     cargarDatosDesdeBD();
-                    mostrarAlerta(Alert.AlertType.INFORMATION, "Eliminado", "Contrato eliminado correctamente.");
+
+                    mostrarAlerta(
+                            Alert.AlertType.INFORMATION,
+                            "Eliminado",
+                            "Contrato eliminado correctamente."
+                    );
+
                 } else {
+
                     cargarDatosDesdeBD();
-                    mostrarAlerta(Alert.AlertType.WARNING, "Sin cambios", "El contrato ya no existe.");
+
+                    mostrarAlerta(
+                            Alert.AlertType.WARNING,
+                            "Sin cambios",
+                            "El contrato ya no existe."
+                    );
                 }
+
             } catch (PersistenciaException e) {
-                mostrarAlerta(Alert.AlertType.ERROR, "Error al eliminar", e.getMessage());
+
+                mostrarAlerta(
+                        Alert.AlertType.ERROR,
+                        "Error al eliminar",
+                        e.getMessage()
+                );
             }
         }
     }
@@ -157,27 +236,50 @@ public class MainController {
     }
 
     private void abrirFormularioContrato(Contrato contratoEditar) {
+
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/duoc/personaltrainer/view/contrato-view.fxml"));
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/cl/duoc/personaltrainer/view/contrato-view.fxml"
+                    )
+            );
+
             Parent root = loader.load();
 
             ContratoController controller = loader.getController();
+
             controller.setMainController(this);
             controller.setRepository(repository);
             controller.setContratoEditar(contratoEditar);
 
             Stage stage = new Stage();
-            stage.setTitle(contratoEditar == null ? "Nuevo Contrato" : "Editar Contrato #" + contratoEditar.getIdContrato());
+
+            stage.setTitle(
+                    contratoEditar == null
+                            ? "Nuevo Contrato"
+                            : "Editar Contrato #" + contratoEditar.getIdContrato()
+            );
+
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.setScene(new Scene(root));
             stage.showAndWait();
+
         } catch (IOException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Navegacion", "No se pudo abrir el formulario: " + e.getMessage());
+
+            mostrarAlerta(
+                    Alert.AlertType.ERROR,
+                    "Error de Navegacion",
+                    "No se pudo abrir el formulario: " + e.getMessage()
+            );
         }
     }
 
-    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+    private void mostrarAlerta(
+            Alert.AlertType tipo, String titulo, String mensaje) {
+
         Alert alert = new Alert(tipo);
+
         alert.setTitle(titulo);
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
