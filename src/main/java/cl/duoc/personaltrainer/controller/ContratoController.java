@@ -8,6 +8,8 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 
+import java.util.Locale;
+
 public class ContratoController {
 
     @FXML private TextField txtRut;
@@ -48,10 +50,14 @@ public class ContratoController {
 
     public void setRepository(ContratoRepository repository) {
         this.repository = repository;
+        btnGuardar.setDisable(true);
         try {
             cmbPlan.setItems(FXCollections.observableArrayList(repository.obtenerPlanesDisponibles()));
             if (!cmbPlan.getItems().isEmpty()) {
                 cmbPlan.getSelectionModel().selectFirst();
+                btnGuardar.setDisable(false);
+            } else {
+                mostrarError("Planes no disponibles", "No hay planes de entrenamiento registrados.");
             }
         } catch (PersistenciaException e) {
             btnGuardar.setDisable(true);
@@ -71,6 +77,8 @@ public class ContratoController {
             txtTelefono.setText(contrato.getCliente().getTelefono());
             txtTelefono.setDisable(true);
 
+            cmbPlan.getSelectionModel().clearSelection();
+            cmbPlan.setValue(null);
             for (PlanEntrenamiento p : cmbPlan.getItems()) {
                 if (p.getIdPlan() == contrato.getPlan().getIdPlan()) {
                     cmbPlan.setValue(p);
@@ -95,7 +103,7 @@ public class ContratoController {
             Contrato c = new Contrato(0, cliente, cmbPlan.getValue(),
                     spnSesiones.getValue(), spnMeses.getValue());
             String nota = cliente instanceof ClienteAdultoMayor ? " (20% de descuento)" : "";
-            lblTotalCalculado.setText(String.format("Total estimado: $%,d%s", c.getMontoTotal(), nota));
+            lblTotalCalculado.setText(String.format(Locale.forLanguageTag("es-CL"), "Total estimado: $%,d%s", c.getMontoTotal(), nota));
         } catch (NumberFormatException | ReglaNegocioException | ArithmeticException e) {
             lblTotalCalculado.setText("Total estimado: complete los datos válidos.");
         }
@@ -122,13 +130,12 @@ public class ContratoController {
                 return;
             }
 
-            if (mainController != null) {
-                mainController.cargarDatosDesdeBD();
-            }
-            Alert aviso = new Alert(Alert.AlertType.INFORMATION);
+            boolean tablaActualizada = mainController == null || mainController.cargarDatosDesdeBD();
+            Alert aviso = new Alert(tablaActualizada ? Alert.AlertType.INFORMATION : Alert.AlertType.WARNING);
             aviso.setTitle("Contrato guardado");
             aviso.setHeaderText(null);
-            aviso.setContentText("El contrato se guardó correctamente.");
+            aviso.setContentText(tablaActualizada ? "El contrato se guardó correctamente."
+                    : "El contrato se guardó, pero no se pudo actualizar la tabla. Pulse Actualizar.");
             aviso.showAndWait();
             cerrarVentana();
         } catch (NumberFormatException e) {

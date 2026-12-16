@@ -4,6 +4,8 @@ import cl.duoc.personaltrainer.dao.PersistenciaException;
 import cl.duoc.personaltrainer.model.Contrato;
 import cl.duoc.personaltrainer.model.ReporteContratos;
 import cl.duoc.personaltrainer.repository.ContratoRepository;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -18,6 +20,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -47,6 +50,7 @@ public class MainController {
             FXCollections.observableArrayList();
 
     private FilteredList<Contrato> listaFiltrada;
+    private final BooleanProperty datosActualizados = new SimpleBooleanProperty(false);
 
     public MainController(ContratoRepository repository) {
         this.repository = Objects.requireNonNull(repository, "Repository requerido");
@@ -57,13 +61,14 @@ public class MainController {
         configurarColumnas();
         configurarFiltradoDinamico();
 
+        btnNuevo.disableProperty().bind(datosActualizados.not());
         btnEditar.disableProperty().bind(
                 tblContratos.getSelectionModel()
-                        .selectedItemProperty().isNull());
+                        .selectedItemProperty().isNull().or(datosActualizados.not()));
 
         btnEliminar.disableProperty().bind(
                 tblContratos.getSelectionModel()
-                        .selectedItemProperty().isNull());
+                        .selectedItemProperty().isNull().or(datosActualizados.not()));
 
         cargarDatosDesdeBD();
     }
@@ -88,17 +93,17 @@ public class MainController {
         txtBuscar.textProperty().addListener((obs, valorAnterior, valorNuevo) -> {
 
             String filtro = (valorNuevo == null)
-                    ? "" : valorNuevo.trim().toLowerCase();
+                    ? "" : valorNuevo.trim().toLowerCase(Locale.ROOT);
 
             listaFiltrada.setPredicate(contrato -> {
 
                 if (filtro.isEmpty()) return true;
 
-                return contrato.getRutCliente().toLowerCase().contains(filtro)
-                        || contrato.getNombreCliente().toLowerCase().contains(filtro)
-                        || contrato.getNombrePlan().toLowerCase().contains(filtro)
-                        || contrato.getTipoCliente().toLowerCase().contains(filtro)
-                        || contrato.getEstado().toLowerCase().contains(filtro);
+                return contrato.getRutCliente().toLowerCase(Locale.ROOT).contains(filtro)
+                        || contrato.getNombreCliente().toLowerCase(Locale.ROOT).contains(filtro)
+                        || contrato.getNombrePlan().toLowerCase(Locale.ROOT).contains(filtro)
+                        || contrato.getTipoCliente().toLowerCase(Locale.ROOT).contains(filtro)
+                        || contrato.getEstado().toLowerCase(Locale.ROOT).contains(filtro);
             });
 
             actualizarResumen();
@@ -112,19 +117,23 @@ public class MainController {
         tblContratos.setItems(listaOrdenada);
     }
 
-    public void cargarDatosDesdeBD() {
+    public boolean cargarDatosDesdeBD() {
 
         try {
             listaObservable.setAll(repository.obtenerTodosLosContratos());
+            datosActualizados.set(true);
             actualizarResumen();
+            return true;
 
         } catch (PersistenciaException e) {
-
+            datosActualizados.set(false);
+            actualizarResumen();
             mostrarAlerta(
                     Alert.AlertType.ERROR,
                     "Error de Base de Datos",
-                    e.getMessage()
+                    e.getMessage() + " Pulse Actualizar para volver a conectar."
             );
+            return false;
         }
     }
 
@@ -132,11 +141,12 @@ public class MainController {
 
         ReporteContratos reporte = new ReporteContratos(listaFiltrada);
 
-        lblResumen.setText(String.format(
-                "Contratos visibles: %d | Contratos adulto mayor: %d | Ingresos proyectados: $%,d",
+        lblResumen.setText(String.format(Locale.forLanguageTag("es-CL"),
+                "Contratos visibles: %d | Contratos adulto mayor: %d | Ingresos proyectados: $%,d%s",
                 listaFiltrada.size(),
                 reporte.contarClientesAdultoMayor(),
-                reporte.calcularIngresosTotales()
+                reporte.calcularIngresosTotales(),
+                datosActualizados.get() ? "" : " | Datos sin actualizar"
         ));
     }
 
@@ -200,13 +210,16 @@ public class MainController {
 
                 if (repository.eliminarContrato(seleccionado.getIdContrato())) {
 
-                    cargarDatosDesdeBD();
-
-                    mostrarAlerta(
-                            Alert.AlertType.INFORMATION,
-                            "Eliminado",
-                            "Contrato eliminado correctamente."
-                    );
+                    if (cargarDatosDesdeBD()) {
+                        mostrarAlerta(
+                                Alert.AlertType.INFORMATION,
+                                "Eliminado",
+                                "Contrato eliminado correctamente."
+                        );
+                    } else {
+                        mostrarAlerta(Alert.AlertType.WARNING, "Eliminado",
+                                "El contrato se eliminó, pero no se pudo actualizar la tabla.");
+                    }
 
                 } else {
 
@@ -266,6 +279,7 @@ public class MainController {
                             : "Editar Contrato #" + contratoEditar.getIdContrato()
             );
 
+            stage.initOwner(btnNuevo.getScene().getWindow());
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.setScene(new Scene(root));
             stage.showAndWait();
