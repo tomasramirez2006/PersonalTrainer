@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="12" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="cl.duoc.personaltrainer.controller.ContratoController" prefWidth="505">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <Label text="Ficha de Contrato Personal Trainer" style="-fx-font-size: 17px; -fx-font-weight: bold;"/>
+
+    <GridPane hgap="10" vgap="10">
+        <columnConstraints>
+            <ColumnConstraints minWidth="130"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <Label text="RUT Cliente:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtRut" promptText="Ej: 18456321-5" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Nombre Completo:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtNombre" promptText="Nombre y Apellido" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+        <Label text="Edad (mín. 10 años):" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtEdad" promptText="Ej: 32" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+        <Label text="Telefono:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtTelefono" promptText="+56912345678" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+        <Label text="Plan Entrenamiento:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cmbPlan" maxWidth="Infinity" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+        <Label text="Sesiones Semanales:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <Spinner fx:id="spnSesiones" maxWidth="Infinity" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+        <Label text="Duracion (Meses):" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+        <Spinner fx:id="spnMeses" maxWidth="Infinity" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+        <Label text="Estado:" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="cmbEstado" maxWidth="Infinity" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+    </GridPane>
+
+    <Label fx:id="lblTotalCalculado" text="Total estimado: complete los datos válidos." wrapText="true"
+           style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1d4ed8;"/>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button fx:id="btnCancelar" text="Cancelar" onAction="#handleCancelar"/>
+        <Button fx:id="btnGuardar" text="Guardar Contrato" onAction="#handleGuardar"
+                style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold;"/>
+    </HBox>
+</VBox>

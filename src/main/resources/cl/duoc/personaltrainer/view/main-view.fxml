@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cl.duoc.personaltrainer.controller.MainController">
+    <top>
+        <VBox spacing="10" style="-fx-background-color: #1e293b; -fx-padding: 16;">
+            <Label text="Sistema de Gestion - Personal Trainer"
+                   style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;"/>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <TextField fx:id="txtBuscar" promptText="Buscar por RUT, cliente, plan o tipo..." HBox.hgrow="ALWAYS"/>
+                <Button fx:id="btnLimpiar" text="Limpiar" onAction="#handleLimpiarFiltro"/>
+                <Button fx:id="btnActualizar" text="Actualizar" onAction="#handleActualizar"/>
+                <Button fx:id="btnNuevo" text="+ Nuevo Contrato" onAction="#handleNuevoContrato"
+                        style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                <Button fx:id="btnEditar" text="Editar" onAction="#handleEditarContrato"/>
+                <Button fx:id="btnEliminar" text="Eliminar" onAction="#handleEliminarContrato"
+                        style="-fx-background-color: #dc2626; -fx-text-fill: white;"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <TableView fx:id="tblContratos" BorderPane.alignment="CENTER">
+            <columns>
+                <TableColumn fx:id="colId" text="ID" prefWidth="50"/>
+                <TableColumn fx:id="colRut" text="RUT" prefWidth="105"/>
+                <TableColumn fx:id="colCliente" text="Cliente" prefWidth="180"/>
+                <TableColumn fx:id="colTipo" text="Tipo Cliente" prefWidth="115"/>
+                <TableColumn fx:id="colPlan" text="Plan Entrenamiento" prefWidth="185"/>
+                <TableColumn fx:id="colSesiones" text="Sesiones/Sem" prefWidth="95"/>
+                <TableColumn fx:id="colMeses" text="Meses" prefWidth="65"/>
+                <TableColumn fx:id="colTotal" text="Monto Total ($)" prefWidth="115"/>
+                <TableColumn fx:id="colEstado" text="Estado" prefWidth="85"/>
+            </columns>
+            <BorderPane.margin>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </BorderPane.margin>
+        </TableView>
+    </center>
+
+    <bottom>
+        <HBox style="-fx-background-color: #f1f5f9; -fx-padding: 10 16;">
+            <Label fx:id="lblResumen" text="Contratos visibles: 0" style="-fx-font-weight: bold;"/>
+        </HBox>
+    </bottom>
+</BorderPane>
