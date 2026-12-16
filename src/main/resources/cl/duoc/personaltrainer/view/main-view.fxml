@@ -11,7 +11,7 @@
             <Label text="Sistema de Gestion - Personal Trainer"
                    style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;"/>
             <HBox spacing="10" alignment="CENTER_LEFT">
-                <TextField fx:id="txtBuscar" promptText="Buscar por RUT, cliente, plan o tipo..." HBox.hgrow="ALWAYS"/>
+                <TextField fx:id="txtBuscar" promptText="Buscar por RUT, cliente, plan, tipo o estado..." HBox.hgrow="ALWAYS"/>
                 <Button fx:id="btnLimpiar" text="Limpiar" onAction="#handleLimpiarFiltro"/>
                 <Button fx:id="btnActualizar" text="Actualizar" onAction="#handleActualizar"/>
                 <Button fx:id="btnNuevo" text="+ Nuevo Contrato" onAction="#handleNuevoContrato"
