@@ -100,6 +100,7 @@ public class PruebaInterfaz {
                         "Formulario de edición conserva los datos del cliente y plan");
                 ((Button) vista.lookup("#btnCancelar")).fire();
                 comprobar(!formulario.isShowing(), "Cancelar cierra el formulario");
+                PruebaFlujosInterfaz.ejecutar(principal, repo, cantidad);
             } finally {
                 formulario.close();
                 principal.close();
@@ -108,7 +109,7 @@ public class PruebaInterfaz {
         });
         Platform.runLater(tarea);
         try {
-            tarea.get(45, TimeUnit.SECONDS);
+            tarea.get(90, TimeUnit.SECONDS);
             System.out.println("Pruebas JavaFX superadas: " + pruebas);
         } catch (Exception e) {
             e.printStackTrace();

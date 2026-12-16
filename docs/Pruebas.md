@@ -18,6 +18,7 @@ Para ejecutar el perfil localmente se requiere MySQL, una pantalla disponible y 
 
 - PruebaIntegracionBD: consulta de planes, inserción, ID autogenerado, consulta y descuento, actualización, persistencia, cliente duplicado incompatible, rollback ante una FK inexistente y eliminación.
 - PruebaInterfaz: arranque de App, carga de FXML, lectura de datos JDBC, filtro dinámico, selección, vista previa del formulario, edición y cancelación.
+- PruebaFlujosInterfaz: pulsa los botones reales y responde a las ventanas y alertas: crear/cancelar, validación de campos, guardar, RUT duplicado, filtrar, editar/cancelar, actualizar, abrir otra sesión y eliminar/cancelar/confirmar, verificando cada cambio mediante una consulta MySQL independiente. También simula un fallo JDBC y verifica la recuperación sin parar el servidor.
 
 Consulta la pestaña Actions del repositorio para comprobar el resultado real. La existencia de los tests o del workflow no demuestra que se hayan ejecutado con éxito.
 
@@ -38,4 +39,4 @@ Consulta la pestaña Actions del repositorio para comprobar el resultado real. L
 | Apagar MySQL, pulsar Actualizar | Se muestra una alerta de persistencia. |
 | Iniciar MySQL y pulsar Actualizar | Se vuelve a cargar la tabla. |
 
-Las acciones de guardar, editar y eliminar usando los botones, las alertas y la recuperación tras detener MySQL deben verificarse también manualmente antes de entregar, aunque las pruebas automatizadas pasen.
+Las pruebas automatizadas ejercitan los botones y alertas reales de JavaFX. La lista manual permite repetirlas con XAMPP y comprobar la caída física del servidor y la presentación visual en el equipo de entrega.

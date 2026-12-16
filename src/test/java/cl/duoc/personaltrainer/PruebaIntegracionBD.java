@@ -46,7 +46,7 @@ public class PruebaIntegracionBD {
                 .filter(c -> c.getIdContrato() == id).findFirst().orElse(null);
     }
 
-    private static boolean existeCliente(String rut) throws Exception {
+    static boolean existeCliente(String rut) throws Exception {
         try (Connection conn = ConexionBD.obtenerConexion();
              PreparedStatement ps = conn.prepareStatement("SELECT rut FROM clientes WHERE rut = ?")) {
             ps.setString(1, rut);
@@ -56,7 +56,7 @@ public class PruebaIntegracionBD {
         }
     }
 
-    private static String generarRut() throws Exception {
+    static String generarRut() throws Exception {
         while (true) {
             String numero = String.valueOf(ThreadLocalRandom.current().nextInt(70000000, 80000000));
             int suma = 0;
@@ -70,7 +70,7 @@ public class PruebaIntegracionBD {
         }
     }
 
-    private static void eliminarClientePrueba(String rut) throws Exception {
+    static void eliminarClientePrueba(String rut) throws Exception {
         try (Connection conn = ConexionBD.obtenerConexion();
              PreparedStatement ps = conn.prepareStatement(
                      "DELETE FROM clientes WHERE rut = ? AND NOT EXISTS " +
