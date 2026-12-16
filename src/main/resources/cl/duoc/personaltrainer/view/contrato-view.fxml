@@ -24,8 +24,8 @@
         <Label text="Nombre Completo:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
         <TextField fx:id="txtNombre" promptText="Nombre y Apellido" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-        <Label text="Edad (mín. 10 años):" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-        <TextField fx:id="txtEdad" promptText="Ej: 32" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="Edad:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="txtEdad" promptText="Edad entre 10 y 110 años" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
         <Label text="Telefono:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
         <TextField fx:id="txtTelefono" promptText="+56912345678" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
