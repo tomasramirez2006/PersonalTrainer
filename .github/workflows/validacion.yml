@@ -1,0 +1,54 @@
+name: Validación PersonalTrainer
+
+on:
+  push:
+    branches: [desarrollo, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root_pruebas_ci
+          MYSQL_DATABASE: personaltrainer_db_pruebas
+          MYSQL_USER: personaltrainer_ci
+          MYSQL_PASSWORD: clave_pruebas_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      PERSONALTRAINER_DB_URL: jdbc:mysql://127.0.0.1:3306/personaltrainer_db_pruebas?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&connectTimeout=5000&socketTimeout=10000
+      PERSONALTRAINER_DB_USER: personaltrainer_ci
+      PERSONALTRAINER_DB_PASSWORD: clave_pruebas_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Preparar MySQL y pantalla virtual
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y default-mysql-client xvfb xauth libgtk-3-0t64
+      - name: Importar el esquema en una base desechable
+        env:
+          MYSQL_PWD: clave_pruebas_ci
+        run: |
+          sed 's/personaltrainer_db_final/personaltrainer_db_pruebas/g' scripts/personaltrainer_mysql.sql |
+            mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u personaltrainer_ci personaltrainer_db_pruebas
+      - name: Compilar y probar modelo, CRUD JDBC y JavaFX
+        run: xvfb-run -a mvn --batch-mode -P integracion clean verify

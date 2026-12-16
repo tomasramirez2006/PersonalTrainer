@@ -1,14 +1,25 @@
 # Pruebas del proyecto
 
 ## Comprobaciones Java
-La clase src/test/java/cl/duoc/personaltrainer/PruebasModelo.java es una prueba ejecutable sin dependencias externas. Desde una terminal con JDK y Maven, compila con:
 
-    mvn test-compile
-    java -cp "target/classes;target/test-classes" cl.duoc.personaltrainer.PruebasModelo
+Ejecuta:
 
-En Linux o macOS cambia el punto y coma del classpath por dos puntos.
+    mvn clean test
 
-Las 20 comprobaciones abarcan edades límite, clasificación, RUT, tarifa, descuento, recargo por sesión, duración, sobrecarga, estado, reporte y operaciones del repositorio mediante un DAO de prueba. El DAO de prueba no forma parte de la aplicación ni se usa para persistencia final.
+El objetivo test compila el proyecto y ejecuta automáticamente PruebasModelo.java (21 comprobaciones existentes, sin MySQL real). Abarca edades límite, clasificación, RUT, teléfono, tarifa, descuento, recargo, duración, sobrecarga, estado, reporte y operaciones del repositorio mediante un DAO de prueba en memoria. El almacenamiento final de la aplicación siempre es MySQL.
+
+## Pruebas de integración
+
+GitHub Actions ejecuta el workflow de validación al subir cambios a desarrollo o main. Prepara MySQL 8 con una base desechable y una pantalla virtual, e importa el script SQL original ajustando el nombre de la base solamente para las pruebas. Ejecuta:
+
+    mvn -P integracion clean verify
+
+Para ejecutar el perfil localmente se requiere MySQL, una pantalla disponible y una base aislada llamada personaltrainer_db_pruebas preparada con el script; configura PERSONALTRAINER_DB_URL, PERSONALTRAINER_DB_USER y PERSONALTRAINER_DB_PASSWORD para esa base. El perfil comprueba el nombre de la base y rechaza la base de trabajo habitual.
+
+- PruebaIntegracionBD: consulta de planes, inserción, ID autogenerado, consulta y descuento, actualización, persistencia, cliente duplicado incompatible, rollback ante una FK inexistente y eliminación.
+- PruebaInterfaz: arranque de App, carga de FXML, lectura de datos JDBC, filtro dinámico, selección, vista previa del formulario, edición y cancelación.
+
+Consulta la pestaña Actions del repositorio para comprobar el resultado real. La existencia de los tests o del workflow no demuestra que se hayan ejecutado con éxito.
 
 ## Pruebas manuales pendientes con XAMPP
 
@@ -27,4 +38,4 @@ Las 20 comprobaciones abarcan edades límite, clasificación, RUT, tarifa, descu
 | Apagar MySQL, pulsar Actualizar | Se muestra una alerta de persistencia. |
 | Iniciar MySQL y pulsar Actualizar | Se vuelve a cargar la tabla. |
 
-La lógica y el repositorio de prueba se comprobaron localmente. No se pudo ejecutar Maven, JavaFX ni el servidor MySQL/MariaDB en el entorno de revisión, por lo que estas pruebas de integración deben realizarse en el computador con XAMPP antes de entregar.
+Las acciones de guardar, editar y eliminar usando los botones, las alertas y la recuperación tras detener MySQL deben verificarse también manualmente antes de entregar, aunque las pruebas automatizadas pasen.
