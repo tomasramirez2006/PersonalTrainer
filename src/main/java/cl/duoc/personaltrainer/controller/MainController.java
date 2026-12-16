@@ -18,6 +18,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.Objects;
 import java.util.Optional;
 
 public class MainController {
@@ -40,12 +41,16 @@ public class MainController {
     @FXML private Button btnLimpiar;
     @FXML private Button btnActualizar;
 
-    private final ContratoRepository repository = new ContratoRepository();
+    private final ContratoRepository repository;
 
     private final ObservableList<Contrato> listaObservable =
             FXCollections.observableArrayList();
 
     private FilteredList<Contrato> listaFiltrada;
+
+    public MainController(ContratoRepository repository) {
+        this.repository = Objects.requireNonNull(repository, "Repository requerido");
+    }
 
     @FXML
     public void initialize() {

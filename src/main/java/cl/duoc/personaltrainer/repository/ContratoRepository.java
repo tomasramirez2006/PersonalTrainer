@@ -1,21 +1,17 @@
 package cl.duoc.personaltrainer.repository;
 
 import cl.duoc.personaltrainer.dao.ContratoDAO;
-import cl.duoc.personaltrainer.dao.ContratoDAOImpl;
 import cl.duoc.personaltrainer.dao.PersistenciaException;
 import cl.duoc.personaltrainer.model.Contrato;
 import cl.duoc.personaltrainer.model.PlanEntrenamiento;
 import java.util.List;
+import java.util.Objects;
 
 public class ContratoRepository {
     private final ContratoDAO contratoDAO;
 
-    public ContratoRepository() {
-        this.contratoDAO = new ContratoDAOImpl();
-    }
-
     public ContratoRepository(ContratoDAO contratoDAO) {
-        this.contratoDAO = contratoDAO;
+        this.contratoDAO = Objects.requireNonNull(contratoDAO, "DAO requerido");
     }
 
     public List<Contrato> obtenerTodosLosContratos() throws PersistenciaException {
